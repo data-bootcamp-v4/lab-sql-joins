@@ -42,4 +42,68 @@ JOIN film_category AS fc
 ON c.category_id = fc.category_id
 JOIN film AS f
 ON fc.film_id = f.film_id
+GROUP BY c.category_id, c.name;
+
+-- Bonus
+
+-- 5 Identify the film categories with the longest average running time.
+
+SELECT
+    c.name AS category,
+    ROUND(AVG(f.length), 2) AS average_minutes
+FROM category AS c
+JOIN film_category AS fc
+    ON c.category_id = fc.category_id
+JOIN film AS f
+    ON fc.film_id = f.film_id
 GROUP BY c.category_id, c.name
+ORDER BY average_minutes DESC;
+
+-- 6 Display the top 10 most frequently rented movies in descending order.
+
+SELECT
+    f.title,
+    COUNT(r.rental_id) AS number_of_rentals
+FROM film AS f
+JOIN inventory AS i
+    ON f.film_id = i.film_id
+JOIN rental AS r
+    ON i.inventory_id = r.inventory_id
+GROUP BY f.film_id, f.title
+ORDER BY number_of_rentals DESC, f.title ASC
+LIMIT 10; 
+
+-- 7 Determine if "Academy Dinosaur" can be rented from Store 1.
+
+SELECT
+    f.title,
+    COUNT(i.inventory_id) AS available_copies,
+    CASE
+        WHEN COUNT(i.inventory_id) > 0 THEN 'Available'
+        ELSE 'NOT available'
+    END AS availability
+FROM film AS f
+LEFT JOIN inventory AS i
+    ON f.film_id = i.film_id
+    AND i.store_id = 1
+    AND NOT EXISTS (
+        SELECT 1
+        FROM rental AS r
+        WHERE r.inventory_id = i.inventory_id
+          AND r.return_date IS NULL
+    )
+WHERE f.title = 'ACADEMY DINOSAUR'
+GROUP BY f.film_id, f.title;
+
+-- 8 Provide a list of all distinct film titles, along with their availability status in the inventory.
+
+SELECT DISTINCT
+    f.title,
+    CASE
+        WHEN IFNULL(i.film_id, 0) = 0 THEN 'NOT available'
+        ELSE 'Available'
+    END AS availability
+FROM film AS f
+LEFT JOIN inventory AS i
+    ON f.film_id = i.film_id
+ORDER BY f.title ASC;
