@@ -49,7 +49,7 @@ SELECT* FROM film;
 SELECT* FROM film_category;
 SELECT * FROM category;
 
-SELECT AVG(F.length), Cat.name AS category
+SELECT AVG(F.length) AS average_length, Cat.name AS category
 FROM film F
 JOIN film_category FC
 ON F.film_id = FC.film_id
@@ -57,4 +57,44 @@ JOIN category Cat
 ON  FC.category_id = Cat.category_id
 GROUP BY Cat.name;
 
+SELECT AVG(F.length) AS average_length, Cat.name AS category
+FROM film F
+JOIN film_category FC
+ON F.film_id = FC.film_id
+JOIN category Cat
+ON  FC.category_id = Cat.category_id
+GROUP BY Cat.name;
 
+#Identify the film categories with the longest average running time.
+SELECT AVG(F.length) AS average_length, Cat.name AS category
+FROM film F
+JOIN film_category FC
+ON F.film_id = FC.film_id
+JOIN category Cat
+ON  FC.category_id = Cat.category_id
+GROUP BY Cat.name
+ORDER BY average_length DESC
+LIMIT 10;
+
+#Display the top 10 most frequently rented movies in descending order.
+SELECT * FROM film;
+SELECT * FROM inventory;
+SELECT * FROM rental;
+
+SELECT F.title, COUNT(R.rental_id) AS times_rented
+FROM film F
+JOIN inventory INV
+ON F.film_id = INV.film_id
+JOIN rental R 
+ON INV.inventory_id = R.inventory_id
+GROUP BY F.film_id, F.title
+ORDER BY times_rented DESC
+LIMIT 10;
+
+
+#Determine if "Academy Dinosaur" can be rented from Store 1.
+
+
+#Provide a list of all distinct film titles, along with their availability status in the inventory.
+#Include a column indicating whether each title is 'Available' or 'NOT available.' 
+#Note that there are 42 titles that are not in the inventory, and this information can be obtained using a CASE statement combined with IFNULL.
