@@ -95,6 +95,28 @@ LIMIT 10;
 #Determine if "Academy Dinosaur" can be rented from Store 1.
 
 
+SELECT F.title, I.store_id
+FROM film F
+JOIN inventory I
+ON F.film_id = I.film_id
+WHERE TITLE = "Academy Dinosaur" AND store_id = 1;
+
 #Provide a list of all distinct film titles, along with their availability status in the inventory.
 #Include a column indicating whether each title is 'Available' or 'NOT available.' 
 #Note that there are 42 titles that are not in the inventory, and this information can be obtained using a CASE statement combined with IFNULL.
+
+SELECT DISTINCT F.title,
+CASE
+	WHEN IFNULL(I.inventory_id, 0) = 0 THEN "NOT AVAILABLE"
+    ELSE "AVAILABLE"
+END AS availability 
+FROM film F
+LEFT JOIN inventory I
+ON F.film_id = I.film_id;
+
+
+SELECT F.film_id, F.title, I.inventory_id
+FROM film F
+LEFT JOIN inventory I
+    ON F.film_id = I.film_id
+WHERE I.inventory_id IS NULL;
