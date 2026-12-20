@@ -78,7 +78,7 @@ SELECT DISTINCT
     CASE
         WHEN IFNULL(i.inventory_id, 0) = 0 THEN 'NOT available'
         ELSE 'Available'
-    END
+    END status
 FROM
     film f
         LEFT JOIN
